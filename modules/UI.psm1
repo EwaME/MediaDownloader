@@ -1,4 +1,4 @@
-$Script:AnsiEnabled = $false
+﻿$Script:AnsiEnabled = $false
 
 $Script:Theme = @{
     Accent  = @{ Rgb = '0;175;255';   Fallback = 'Cyan' }

@@ -1,88 +1,83 @@
-Import-Module "$PSScriptRoot\modules\UI.psm1"
-Import-Module "$PSScriptRoot\modules\System.psm1"
-Import-Module "$PSScriptRoot\modules\Video.psm1"
+﻿Import-Module "$PSScriptRoot\modules\UI.psm1" -Force
+Import-Module "$PSScriptRoot\modules\System.psm1" -Force
+Import-Module "$PSScriptRoot\modules\Video.psm1" -Force
 
-do{
+Enable-VirtualTerminal | Out-Null
 
+$menuOptions = @(
+    'Descargar Video',
+    'Descargar Audio',
+    'Descargar Playlist',
+    'Informacion del Video',
+    'Configuracion',
+    'Actualizar yt-dlp',
+    'Abrir Descargas',
+    'Salir'
+)
+
+do {
     Show-Header
 
+    Write-Host 'Estado del sistema'
+    Write-Host ''
     $estado = Get-SystemStatus
+    foreach ($item in $estado) {
+        Show-Status -Name $item.Name -Ok $item.Ok
+    }
+    Write-Host ''
 
-    Show-SystemStatus $estado
+    $opcion = Read-Menu -Options $menuOptions
+    Show-Footer
 
-    Show-Menu
-
-    $opcion = Read-Host "Seleccione una opcion"
-
-    switch($opcion){
-
-        "1"{
-            Write-Host ""
-            Write-Host "Descargar Video (Próximamente)" -ForegroundColor Yellow
+    switch ($opcion) {
+        'Descargar Video' {
+            Show-Warning 'Descargar Video (Proximamente)'
             Pause
         }
-
-        "2"{
-            Write-Host ""
-            Write-Host "Descargar Audio (Próximamente)" -ForegroundColor Yellow
+        'Descargar Audio' {
+            Show-Warning 'Descargar Audio (Proximamente)'
             Pause
         }
-
-        "3"{
-            Write-Host ""
-            Write-Host "Playlist (Próximamente)" -ForegroundColor Yellow
+        'Descargar Playlist' {
+            Show-Warning 'Playlist (Proximamente)'
             Pause
         }
-
-        "4"{
-            Clear-Host
-            Write-Host ""
-            Write-Host "Información del Video"
-            Write-Host ""
-            $url = Read-Host "Pega la URL"
-            Write-Host ""
-            Write-Host "Obteniendo información..."
-            Write-Host ""
+        'Informacion del Video' {
+            Show-Header
+            Write-Host 'Informacion del Video'
+            Write-Host ''
+            $url = Read-Host 'Pega la URL'
+            Write-Host ''
+            Write-Host 'Obteniendo informacion...'
+            Write-Host ''
             $json = Get-VideoInfo $url
             $video = $json | ConvertFrom-Json
-            Write-Host ""
-            Write-Host "Título    : $($video.title)" -ForegroundColor Green
+            Write-Host ''
+            Show-Success "Titulo    : $($video.title)"
             Write-Host "Canal     : $($video.uploader)"
-            Write-Host "Duración  : $($video.duration_string)"
+            Write-Host "Duracion  : $($video.duration_string)"
             Write-Host "Fecha     : $($video.upload_date)"
-            Write-Host "Resolución: $($video.resolution)"
-            Write-Host ""
+            Write-Host "Resolucion: $($video.resolution)"
+            Write-Host ''
             Pause
         }
-
-        "5"{
-            Write-Host ""
-            Write-Host "Configuración (Próximamente)" -ForegroundColor Yellow
+        'Configuracion' {
+            Show-Warning 'Configuracion (Proximamente)'
             Pause
         }
-
-        "6"{
-            Write-Host ""
-            Write-Host "Actualizar yt-dlp (Próximamente)" -ForegroundColor Yellow
+        'Actualizar yt-dlp' {
+            Show-Warning 'Actualizar yt-dlp (Proximamente)'
             Pause
         }
-
-        "7"{
+        'Abrir Descargas' {
             Start-Process "$PSScriptRoot\downloads"
         }
-
-        "0"{
+        'Salir' {
             break
         }
-
-        default{
-
-            Write-Host ""
-            Write-Host "Opción inválida." -ForegroundColor Red
-            Pause
-
+        $null {
+            break
         }
-
     }
 
-}while($true)
+} while ($true)
