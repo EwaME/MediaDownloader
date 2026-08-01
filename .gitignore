@@ -1,0 +1,6 @@
+downloads/*
+!downloads/.gitkeep
+logs/*
+!logs/.gitkeep
+config/history.json
+*.exe
