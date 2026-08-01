@@ -313,4 +313,24 @@ function Show-ProgressBar {
     Write-Host ('  ' * 4)
 }
 
+$Script:SpinnerFrames = @([char]0x280B, [char]0x2819, [char]0x2839, [char]0x2838, [char]0x283C, [char]0x2834, [char]0x2826, [char]0x2827, [char]0x2807, [char]0x280F)
+
+function Show-Spinner {
+    param(
+        [Parameter(Mandatory)][string]$Message,
+        [Parameter(Mandatory)][int]$FrameIndex,
+        [int]$OriginX = -1,
+        [int]$OriginY = -1
+    )
+
+    if ($OriginX -ge 0 -and $OriginY -ge 0) {
+        try { [Console]::SetCursorPosition($OriginX, $OriginY) } catch { }
+    }
+
+    $frame = $Script:SpinnerFrames[$FrameIndex % $Script:SpinnerFrames.Count]
+    Write-Themed -Text "$frame " -Name 'Accent' -NoNewline
+    Write-Themed -Text $Message -Name 'Text' -NoNewline
+    Write-Host ('  ' * 4)
+}
+
 Export-ModuleMember -Function * -Variable AnsiEnabled
