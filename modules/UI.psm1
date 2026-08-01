@@ -115,4 +115,46 @@ function Center-Text {
     return (' ' * $left) + $Text + (' ' * $right)
 }
 
+function Show-Box {
+    param(
+        [Parameter(Mandatory)][string[]]$Lines,
+        [string]$Title = '',
+        [int]$Width = 0,
+        [string]$ColorName = 'Border'
+    )
+
+    $contentWidth = ($Lines | ForEach-Object { $_.Length } | Measure-Object -Maximum).Maximum
+    if ($Title.Length -gt $contentWidth) { $contentWidth = $Title.Length }
+    if ($Width -gt 0) { $contentWidth = $Width - 4 }
+    $innerWidth = $contentWidth + 2
+
+    $topLeft = [char]0x256D
+    $topRight = [char]0x256E
+    $bottomLeft = [char]0x2570
+    $bottomRight = [char]0x256F
+    $horizontal = [char]0x2500
+    $vertical = [char]0x2502
+
+    if ($Title) {
+        $titleText = " $Title "
+        $sideWidth = [Math]::Max(0, ($innerWidth - $titleText.Length))
+        $leftSide = [Math]::Floor($sideWidth / 2)
+        $rightSide = $sideWidth - $leftSide
+        Write-Themed -Text "$topLeft$($horizontal.ToString() * $leftSide)" -Name $ColorName -NoNewline
+        Write-Themed -Text $titleText -Name 'Text' -NoNewline
+        Write-Themed -Text "$($horizontal.ToString() * $rightSide)$topRight" -Name $ColorName
+    }
+    else {
+        Write-Themed -Text "$topLeft$($horizontal.ToString() * $innerWidth)$topRight" -Name $ColorName
+    }
+
+    foreach ($line in $Lines) {
+        Write-Themed -Text $vertical -Name $ColorName -NoNewline
+        Write-Themed -Text (' ' + (Center-Text -Text $line -Width ($innerWidth - 1))) -Name 'Text' -NoNewline
+        Write-Themed -Text $vertical -Name $ColorName
+    }
+
+    Write-Themed -Text "$bottomLeft$($horizontal.ToString() * $innerWidth)$bottomRight" -Name $ColorName
+}
+
 Export-ModuleMember -Function * -Variable AnsiEnabled
