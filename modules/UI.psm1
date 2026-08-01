@@ -248,4 +248,33 @@ function Read-Menu {
     }
 }
 
+function Show-Dialog {
+    param(
+        [Parameter(Mandatory)][string]$Title,
+        [Parameter(Mandatory)][string[]]$Body
+    )
+    Write-Host ''
+    Show-Box -Title $Title -Lines $Body -ColorName 'Warning'
+    Write-Host ''
+}
+
+function Read-Confirmation {
+    param(
+        [Parameter(Mandatory)][string]$Text,
+        [bool]$Default = $true
+    )
+    $suffix = if ($Default) { '[S/n]' } else { '[s/N]' }
+    Show-Dialog -Title 'Confirmar' -Body @($Text, $suffix)
+
+    while ($true) {
+        $key = [Console]::ReadKey($true)
+        switch ($key.Key) {
+            'S'     { return $true }
+            'Y'     { return $true }
+            'N'     { return $false }
+            'Enter' { return $Default }
+        }
+    }
+}
+
 Export-ModuleMember -Function * -Variable AnsiEnabled
