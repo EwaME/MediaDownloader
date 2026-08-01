@@ -277,4 +277,40 @@ function Read-Confirmation {
     }
 }
 
+function Show-ProgressBar {
+    param(
+        [Parameter(Mandatory)][ValidateRange(0, 100)][int]$Percent,
+        [string]$Speed = '',
+        [string]$Eta = '',
+        [string]$Downloaded = '',
+        [string]$Total = '',
+        [int]$Width = 30,
+        [int]$OriginX = -1,
+        [int]$OriginY = -1
+    )
+
+    if ($OriginX -ge 0 -and $OriginY -ge 0) {
+        try { [Console]::SetCursorPosition($OriginX, $OriginY) } catch { }
+    }
+
+    $filledCount = [Math]::Floor($Width * ($Percent / 100))
+    $emptyCount = $Width - $filledCount
+    $bar = ([char]0x2588).ToString() * $filledCount + ([char]0x2591).ToString() * $emptyCount
+
+    Write-Themed -Text '[' -Name 'Muted' -NoNewline
+    Write-Themed -Text $bar -Name 'Accent' -NoNewline
+    Write-Themed -Text '] ' -Name 'Muted' -NoNewline
+    Write-Themed -Text "$Percent%" -Name 'Text' -NoNewline
+
+    $stats = @()
+    if ($Downloaded -or $Total) { $stats += "$Downloaded/$Total" }
+    if ($Speed) { $stats += $Speed }
+    if ($Eta) { $stats += "ETA $Eta" }
+    if ($stats.Count -gt 0) {
+        Write-Themed -Text ('  ' + ($stats -join '  ')) -Name 'Muted' -NoNewline
+    }
+
+    Write-Host ('  ' * 4)
+}
+
 Export-ModuleMember -Function * -Variable AnsiEnabled
