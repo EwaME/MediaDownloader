@@ -1,4 +1,4 @@
 @echo off
-title YT Downloader
+title Media Downloader
 powershell -ExecutionPolicy Bypass -File "%~dp0main.ps1"
 exit
