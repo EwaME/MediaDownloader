@@ -157,4 +157,17 @@ function Show-Box {
     Write-Themed -Text "$bottomLeft$($horizontal.ToString() * $innerWidth)$bottomRight" -Name $ColorName
 }
 
+function Show-Header {
+    try { Clear-Host } catch { }
+    Write-Host ''
+    Show-Box -Lines @('MEDIA DOWNLOADER', 'v1.0') -ColorName 'Accent' -Width 58
+    Write-Host ''
+}
+
+function Show-Footer {
+    Write-Host ''
+    Write-Themed -Text ('↑↓ Navegar   Enter Seleccionar   0 Salir') -Name 'Muted'
+    Write-Host ''
+}
+
 Export-ModuleMember -Function * -Variable AnsiEnabled
