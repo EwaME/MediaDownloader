@@ -207,4 +207,45 @@ function Show-Status {
     }
 }
 
+function Show-Menu {
+    param(
+        [Parameter(Mandatory)][string[]]$Options,
+        [int]$SelectedIndex = -1
+    )
+    for ($i = 0; $i -lt $Options.Count; $i++) {
+        if ($i -eq $SelectedIndex) {
+            Write-Themed -Text "  $([char]0x27A4) $($Options[$i])" -Name 'Accent'
+        }
+        else {
+            Write-Themed -Text "    $($Options[$i])" -Name 'Text'
+        }
+    }
+}
+
+function Read-Menu {
+    param([Parameter(Mandatory)][string[]]$Options)
+
+    $selected = 0
+    $originTop = [Console]::CursorTop
+    try { [Console]::CursorVisible = $false } catch { }
+    try {
+        while ($true) {
+            try { [Console]::SetCursorPosition(0, $originTop) } catch { }
+            Clear-Region -X 0 -Y $originTop -Width ([Console]::WindowWidth - 1) -Height $Options.Count
+            Show-Menu -Options $Options -SelectedIndex $selected
+
+            $key = [Console]::ReadKey($true)
+            switch ($key.Key) {
+                'UpArrow'   { $selected = ($selected - 1 + $Options.Count) % $Options.Count }
+                'DownArrow' { $selected = ($selected + 1) % $Options.Count }
+                'Enter'     { return $Options[$selected] }
+                'Escape'    { return $null }
+            }
+        }
+    }
+    finally {
+        try { [Console]::CursorVisible = $true } catch { }
+    }
+}
+
 Export-ModuleMember -Function * -Variable AnsiEnabled
