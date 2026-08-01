@@ -333,4 +333,33 @@ function Show-Spinner {
     Write-Host ('  ' * 4)
 }
 
+function Show-Table {
+    param(
+        [Parameter(Mandatory)][string[]]$Headers,
+        [Parameter(Mandatory)][array]$Rows
+    )
+
+    $columnCount = $Headers.Count
+    $widths = @()
+    for ($c = 0; $c -lt $columnCount; $c++) {
+        $maxLen = $Headers[$c].Length
+        foreach ($row in $Rows) {
+            if ($row[$c].Length -gt $maxLen) { $maxLen = $row[$c].Length }
+        }
+        $widths += $maxLen
+    }
+
+    $headerCols = @()
+    for ($c = 0; $c -lt $columnCount; $c++) { $headerCols += $Headers[$c].PadRight($widths[$c]) }
+    $headerLine = $headerCols -join '  '
+    Write-Themed -Text $headerLine -Name 'Accent'
+    Draw-Line -Width ($headerLine.Length) -ColorName 'Border'
+
+    foreach ($row in $Rows) {
+        $rowCols = @()
+        for ($c = 0; $c -lt $columnCount; $c++) { $rowCols += $row[$c].PadRight($widths[$c]) }
+        Write-Themed -Text ($rowCols -join '  ') -Name 'Text'
+    }
+}
+
 Export-ModuleMember -Function * -Variable AnsiEnabled
