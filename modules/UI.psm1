@@ -170,4 +170,41 @@ function Show-Footer {
     Write-Host ''
 }
 
+function Show-Message {
+    param(
+        [Parameter(Mandatory)][string]$Text,
+        [Parameter(Mandatory)][string]$Icon,
+        [Parameter(Mandatory)][string]$ColorName
+    )
+    Write-Themed -Text "$Icon $Text" -Name $ColorName
+}
+
+function Show-Success {
+    param([Parameter(Mandatory)][string]$Text)
+    Show-Message -Text $Text -Icon ([char]0x2713) -ColorName 'Success'
+}
+
+function Show-Warning {
+    param([Parameter(Mandatory)][string]$Text)
+    Show-Message -Text $Text -Icon '!' -ColorName 'Warning'
+}
+
+function Show-Error {
+    param([Parameter(Mandatory)][string]$Text)
+    Show-Message -Text $Text -Icon ([char]0x2717) -ColorName 'Error'
+}
+
+function Show-Status {
+    param(
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)][bool]$Ok
+    )
+    if ($Ok) {
+        Write-Themed -Text "  [$([char]0x2713)] $Name" -Name 'Success'
+    }
+    else {
+        Write-Themed -Text "  [X] $Name" -Name 'Error'
+    }
+}
+
 Export-ModuleMember -Function * -Variable AnsiEnabled
