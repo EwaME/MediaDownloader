@@ -1,48 +1,80 @@
-function Show-Header {
+$Script:AnsiEnabled = $false
 
-    Clear-Host
-
-    Write-Host ""
-    Write-Host "╔══════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-    Write-Host "║                  YT DOWNLOADER                      ║" -ForegroundColor Yellow
-    Write-Host "║                     Version 1.0                     ║" -ForegroundColor DarkGray
-    Write-Host "╚══════════════════════════════════════════════════════╝" -ForegroundColor Cyan
-    Write-Host ""
-
+$Script:Theme = @{
+    Accent  = @{ Rgb = '0;175;255';   Fallback = 'Cyan' }
+    Success = @{ Rgb = '80;200;120';  Fallback = 'Green' }
+    Error   = @{ Rgb = '230;60;60';   Fallback = 'Red' }
+    Warning = @{ Rgb = '240;180;40';  Fallback = 'Yellow' }
+    Muted   = @{ Rgb = '120;120;130'; Fallback = 'DarkGray' }
+    Border  = @{ Rgb = '90;90;110';   Fallback = 'DarkCyan' }
+    Text    = @{ Rgb = '220;220;225'; Fallback = 'White' }
 }
 
-function Show-SystemStatus($items){
+$Script:AnsiReset = "$([char]27)[0m"
 
-    Write-Host "Estado del sistema" -ForegroundColor White
-    Write-Host ""
+function Enable-VirtualTerminal {
 
-    foreach($i in $items){
-
-        if($i.Ok){
-            Write-Host "  [✓] $($i.Name)" -ForegroundColor Green
-        }
-        else{
-            Write-Host "  [X] $($i.Name)" -ForegroundColor Red
-        }
-
+    if (-not ('MediaDownloader.NativeConsole' -as [type])) {
+        Add-Type -MemberDefinition @'
+[DllImport("kernel32.dll", SetLastError = true)]
+public static extern IntPtr GetStdHandle(int nStdHandle);
+[DllImport("kernel32.dll", SetLastError = true)]
+public static extern bool GetConsoleMode(IntPtr hConsoleHandle, out uint lpMode);
+[DllImport("kernel32.dll", SetLastError = true)]
+public static extern bool SetConsoleMode(IntPtr hConsoleHandle, uint dwMode);
+'@ -Name NativeConsole -Namespace MediaDownloader | Out-Null
     }
 
-    Write-Host ""
+    try {
+        $stdOutHandle = [MediaDownloader.NativeConsole]::GetStdHandle(-11)
+        $mode = 0
+        if (-not [MediaDownloader.NativeConsole]::GetConsoleMode($stdOutHandle, [ref]$mode)) {
+            $Script:AnsiEnabled = $false
+            return $false
+        }
+        $enableVirtualTerminalProcessing = 0x0004
+        $newMode = $mode -bor $enableVirtualTerminalProcessing
+        if (-not [MediaDownloader.NativeConsole]::SetConsoleMode($stdOutHandle, $newMode)) {
+            $Script:AnsiEnabled = $false
+            return $false
+        }
+        $Script:AnsiEnabled = $true
+        return $true
+    }
+    catch {
+        $Script:AnsiEnabled = $false
+        return $false
+    }
 }
 
-function Show-Menu{
+function Get-AnsiColor {
+    param([Parameter(Mandatory)][string]$Name)
 
-    Write-Host "1. Descargar Video"
-    Write-Host "2. Descargar Audio"
-    Write-Host "3. Descargar Playlist"
-    Write-Host "4. Información del Video"
-    Write-Host "5. Configuración"
-    Write-Host "6. Actualizar yt-dlp"
-    Write-Host "7. Abrir Descargas"
-    Write-Host ""
-    Write-Host "0. Salir" -ForegroundColor Red
-    Write-Host ""
-
+    if (-not $Script:AnsiEnabled) { return '' }
+    if (-not $Script:Theme.ContainsKey($Name)) {
+        throw "Color de tema desconocido: $Name"
+    }
+    return "$([char]27)[38;2;$($Script:Theme[$Name].Rgb)m"
 }
 
-Export-ModuleMember -Function *
+function Write-Themed {
+    param(
+        [Parameter(Mandatory)][string]$Text,
+        [Parameter(Mandatory)][string]$Name,
+        [switch]$NoNewline
+    )
+
+    if (-not $Script:Theme.ContainsKey($Name)) {
+        throw "Color de tema desconocido: $Name"
+    }
+
+    if ($Script:AnsiEnabled) {
+        $color = Get-AnsiColor -Name $Name
+        Write-Host "$color$Text$Script:AnsiReset" -NoNewline:$NoNewline
+    }
+    else {
+        Write-Host $Text -ForegroundColor $Script:Theme[$Name].Fallback -NoNewline:$NoNewline
+    }
+}
+
+Export-ModuleMember -Function * -Variable AnsiEnabled
