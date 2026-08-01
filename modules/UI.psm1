@@ -77,4 +77,42 @@ function Write-Themed {
     }
 }
 
+function Draw-Line {
+    param(
+        [Parameter(Mandatory)][int]$Width,
+        [string]$Char = [char]0x2500,
+        [string]$ColorName = 'Border'
+    )
+    Write-Themed -Text ($Char * $Width) -Name $ColorName
+}
+
+function Clear-Region {
+    param(
+        [Parameter(Mandatory)][int]$X,
+        [Parameter(Mandatory)][int]$Y,
+        [Parameter(Mandatory)][int]$Width,
+        [Parameter(Mandatory)][int]$Height
+    )
+    for ($row = $Y; $row -lt ($Y + $Height); $row++) {
+        try { [Console]::SetCursorPosition($X, $row) } catch { }
+        Write-Host (' ' * $Width) -NoNewline
+    }
+    try { [Console]::SetCursorPosition($X, $Y) } catch { }
+}
+
+function Center-Text {
+    param(
+        [Parameter(Mandatory)][string]$Text,
+        [Parameter(Mandatory)][int]$Width
+    )
+    if ($Text.Length -ge $Width) {
+        if ($Width -le 1) { return $Text.Substring(0, [Math]::Max($Width, 0)) }
+        return $Text.Substring(0, $Width - 1) + [char]0x2026
+    }
+    $totalPad = $Width - $Text.Length
+    $left = [Math]::Floor($totalPad / 2)
+    $right = $totalPad - $left
+    return (' ' * $left) + $Text + (' ' * $right)
+}
+
 Export-ModuleMember -Function * -Variable AnsiEnabled
